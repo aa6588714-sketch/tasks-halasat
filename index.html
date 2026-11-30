@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="نظام تقارير المهام اليومية - حفظ سحابي في Firebase وتوزيع بياني مع التصدير إلى PDF و Excel ورسالة نصية" />
+  <meta name="description" content="نظام تقارير المهام اليومية - حفظ سحابي في Firebase وتوزيع بياني مع التصدير إلى PDF و Excel ورسالة نصية وتقرير شهري" />
   <title>نظام تقارير المهام اليومية</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231449c7'/%3E%3Cpath d='M14 28a26 26 0 0 1 36 0M21 36a17 17 0 0 1 22 0M27 43a8 8 0 0 1 10 0' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='50' r='3' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -63,9 +64,43 @@
     .brand-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .monthly-header-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      transition: transform 0.12s, background-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .monthly-header-btn:hover {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .monthly-header-btn:active {
+      transform: translateY(0);
     }
 
     .wifi-logo {
@@ -214,28 +249,6 @@
       border-radius: 999px;
       font-weight: 700;
       font-size: 12px;
-    }
-
-    .cloud-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 12px;
-    }
-
-    .cloud-badge.online {
-      background: #dbeafe;
-      color: #1e40af;
-    }
-
-    .cloud-badge.error {
-      background: #fee2e2;
-      color: #991b1b;
     }
 
     .bar-btn {
@@ -624,19 +637,26 @@
       gap: 14px;
     }
 
+    .modal.modal-wide {
+      max-width: 960px;
+      max-height: 94vh;
+      padding: 22px;
+      gap: 16px;
+    }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
-      font-size: 17px;
+      font-size: 18px;
     }
 
     .close-modal {
       background: #f3f4f6;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       font-size: 18px;
       cursor: pointer;
@@ -661,10 +681,14 @@
       gap: 8px;
     }
 
+    .modal-actions.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
     .modal-btn {
       border: none;
       border-radius: 10px;
-      padding: 10px;
+      padding: 10px 8px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -674,6 +698,8 @@
     .btn-copy { background: var(--primary); }
     .btn-whatsapp { background: #16a34a; }
     .btn-txt { background: #4b5563; }
+    .btn-pdf { background: #dc2626; }
+    .btn-excel { background: #047857; }
 
     .archive-controls {
       display: flex;
@@ -682,12 +708,13 @@
     }
 
     .archive-search {
-      flex: 1 1 180px;
+      flex: 1 1 150px;
       border: 1px solid #d1d5db;
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 14px;
       outline: none;
+      background: #ffffff;
     }
 
     .archive-search:focus {
@@ -783,6 +810,162 @@
       font-size: 14px;
     }
 
+    /* تنسيق التقرير الشهري الموسّع لسهولة القراءة */
+    .monthly-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .monthly-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .monthly-field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      padding-right: 2px;
+    }
+
+    .monthly-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .monthly-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(20, 73, 199, 0.12);
+    }
+
+    .monthly-body {
+      overflow-y: auto;
+      max-height: 66vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-left: 4px;
+    }
+
+    .monthly-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .monthly-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .monthly-summary-grid .summary-item {
+      padding: 14px 12px;
+    }
+
+    .monthly-summary-grid .summary-item .label {
+      font-size: 13px;
+    }
+
+    .monthly-summary-grid .summary-item .val {
+      font-size: 22px;
+    }
+
+    .monthly-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .monthly-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .monthly-table th,
+    .monthly-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .monthly-table th {
+      background: #f3f4f6;
+      font-weight: 800;
+      color: #111827;
+      font-size: 14px;
+    }
+
+    .monthly-table tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    .monthly-table tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    .monthly-table td:first-child,
+    .monthly-table th:first-child {
+      text-align: right;
+      padding-right: 16px;
+    }
+
+    .monthly-table td.emp-cell {
+      white-space: normal;
+      min-width: 140px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .monthly-table tr.total-row {
+      background: #eff6ff !important;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .monthly-days-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #111827;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 720px) {
+      .monthly-controls {
+        grid-template-columns: 1fr;
+      }
+      .monthly-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal-actions.cols-5 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 640px) {
       .subcards-grid {
         grid-template-columns: 1fr;
@@ -804,18 +987,24 @@
   <div class="container">
     <header class="header-card">
       <div class="brand-row">
-        <div class="wifi-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 8.82a15 15 0 0 1 20 0" />
-            <path d="M5 12.86a10 10 0 0 1 14 0" />
-            <path d="M8.5 16.43a5 5 0 0 1 7 0" />
-            <circle cx="12" cy="20" r="1.4" fill="currentColor" stroke="none" />
-          </svg>
+        <div class="brand-info">
+          <div class="wifi-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 8.82a15 15 0 0 1 20 0" />
+              <path d="M5 12.86a10 10 0 0 1 14 0" />
+              <path d="M8.5 16.43a5 5 0 0 1 7 0" />
+              <circle cx="12" cy="20" r="1.4" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">نظام تقارير المهام اليومية</div>
+            <div class="brand-sub">إدارة ومتابعة مهام الشبكة والإنترنت — حفظ سحابي</div>
+          </div>
         </div>
-        <div class="brand-text">
-          <div class="brand-title">نظام تقارير المهام اليومية</div>
-          <div class="brand-sub">إدارة ومتابعة مهام الشبكة والإنترنت — حفظ سحابي</div>
-        </div>
+
+        <button type="button" class="monthly-header-btn" onclick="openMonthlyModal()">
+          <span>📅</span> التقرير الشهري
+        </button>
       </div>
 
       <div class="header-top-row">
@@ -870,7 +1059,6 @@
     <div class="status-bar">
       <div class="status-left">
         <span class="save-badge" id="saveStatus">💾 محفوظ تلقائياً</span>
-        <span class="cloud-badge" id="cloudStatus">⏳ جاري الاتصال بالسحابة...</span>
       </div>
       <div class="status-right">
         <button type="button" class="bar-btn archive-save" onclick="saveToArchive()">☁️ حفظ في السحابة والأرشيف</button>
@@ -1028,6 +1216,7 @@
     </footer>
   </div>
 
+  <!-- نافذة الرسالة النصية -->
   <div class="modal-overlay" id="textModal">
     <div class="modal">
       <div class="modal-header">
@@ -1043,6 +1232,7 @@
     </div>
   </div>
 
+  <!-- نافذة الأرشيف -->
   <div class="modal-overlay" id="archiveModal">
     <div class="modal">
       <div class="modal-header">
@@ -1065,10 +1255,61 @@
     </div>
   </div>
 
+  <!-- نافذة التقرير الشهري الموسّعة -->
+  <div class="modal-overlay" id="monthlyModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <span>📅 التقرير الشهري للمهام</span>
+        <button class="close-modal" onclick="closeMonthlyModal()">×</button>
+      </div>
+
+      <div class="monthly-controls">
+        <div class="monthly-field">
+          <label for="monthlyPicker">اختر الشهر</label>
+          <input
+            type="month"
+            id="monthlyPicker"
+            class="monthly-input"
+            onchange="renderMonthlyReport()"
+          />
+        </div>
+        <div class="monthly-field">
+          <label for="monthlyEmployeeFilter">تصفية حسب الموظف</label>
+          <select id="monthlyEmployeeFilter" class="monthly-input" onchange="renderMonthlyReport()">
+            <option value="">كل الموظفين</option>
+          </select>
+        </div>
+        <div class="monthly-field">
+          <label for="monthlyShiftFilter">تصفية حسب الفترة</label>
+          <select id="monthlyShiftFilter" class="monthly-input" onchange="renderMonthlyReport()">
+            <option value="">كل الفترات</option>
+            <option value="صباحي">صباحي</option>
+            <option value="مسائي">مسائي</option>
+            <option value="صباحي مع مسائي">صباحي مع مسائي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="monthly-body" id="monthlyReportBody"></div>
+
+      <div class="modal-actions cols-5">
+        <button class="modal-btn btn-pdf" onclick="exportMonthlyPDF()">⬇️ تصدير PDF</button>
+        <button class="modal-btn btn-excel" onclick="exportMonthlyExcel()">📊 تصدير Excel</button>
+        <button class="modal-btn btn-txt" onclick="downloadMonthlyTxt()">💾 حفظ نصية</button>
+        <button class="modal-btn btn-copy" onclick="copyMonthlyText()">📋 نسخ النص</button>
+        <button class="modal-btn btn-whatsapp" onclick="sendMonthlyWhatsApp()">💬 واتساب</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DRAFT_KEY = 'tasks_dashboard_data_v3';
     const ARCHIVE_KEY = 'tasks_dashboard_archive_v2';
     const arabicDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const arabicMonths = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
 
     const dateEl = document.getElementById('reportDate');
     const dayEl = document.getElementById('reportDay');
@@ -1077,7 +1318,6 @@
     const qualityEl = document.getElementById('input-quality');
     const clearanceEl = document.getElementById('input-clearance');
     const saveBadge = document.getElementById('saveStatus');
-    const cloudBadge = document.getElementById('cloudStatus');
     const mergedBanner = document.getElementById('mergedBanner');
 
     let cloudArchive = [];
@@ -1605,15 +1845,15 @@
       shiftEl.value = validShift;
 
       if (item.morningData && item.eveningData) {
-        shiftsStore['صباحي'] = item.morningData;
-        shiftsStore['مسائي'] = item.eveningData;
+        shiftsStore['صباحي'] = JSON.parse(JSON.stringify(item.morningData));
+        shiftsStore['مسائي'] = JSON.parse(JSON.stringify(item.eveningData));
       } else {
         const single = {
-          maintenance: item.maintenance || { done: 0, canceled: 0, postponed: 0 },
-          install: item.install || { done: 0, canceled: 0, postponed: 0 },
-          renewal: item.renewal || { done: 0, canceled: 0, postponed: 0 },
-          quality: item.quality || 0,
-          clearance: item.clearance || 0
+          maintenance: JSON.parse(JSON.stringify(item.maintenance || { done: 0, canceled: 0, postponed: 0 })),
+          install: JSON.parse(JSON.stringify(item.install || { done: 0, canceled: 0, postponed: 0 })),
+          renewal: JSON.parse(JSON.stringify(item.renewal || { done: 0, canceled: 0, postponed: 0 })),
+          quality: toNum(item.quality),
+          clearance: toNum(item.clearance)
         };
         if (validShift === 'مسائي') {
           shiftsStore['مسائي'] = single;
@@ -1633,6 +1873,7 @@
       if (!item) return;
       applyRecordToForm(item);
       closeArchiveModal();
+      closeMonthlyModal();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1664,6 +1905,9 @@
       const updatedLocal = getLocalArchive().filter(r => r.id !== id && (!target || r.id !== target.clientId));
       setLocalArchive(updatedLocal);
       renderArchiveList();
+      if (document.getElementById('monthlyModal').classList.contains('open')) {
+        renderMonthlyReport();
+      }
     }
 
     window.onCloudArchiveUpdate = (list) => {
@@ -1672,12 +1916,400 @@
       if (document.getElementById('archiveModal').classList.contains('open')) {
         renderArchiveList();
       }
+      if (document.getElementById('monthlyModal').classList.contains('open')) {
+        renderMonthlyReport();
+      }
     };
 
-    window.setCloudStatus = (text, state) => {
-      cloudBadge.textContent = text;
-      cloudBadge.className = 'cloud-badge' + (state ? ` ${state}` : '');
-    };
+    window.setCloudStatus = () => {};
+
+    /* ================= منطق التقرير الشهري ================= */
+    function formatMonthTitle(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '-';
+      const [year, month] = ym.split('-');
+      const mIdx = parseInt(month, 10) - 1;
+      return `${arabicMonths[mIdx] || month} ${year} (${ym})`;
+    }
+
+    function openMonthlyModal() {
+      const picker = document.getElementById('monthlyPicker');
+      if (!picker.value) {
+        if (dateEl.value && dateEl.value.length >= 7) {
+          picker.value = dateEl.value.slice(0, 7);
+        } else {
+          const now = new Date();
+          picker.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+      }
+      renderMonthlyReport();
+      document.getElementById('monthlyModal').classList.add('open');
+    }
+
+    function closeMonthlyModal() {
+      document.getElementById('monthlyModal').classList.remove('open');
+    }
+
+    function collectMonthlyData() {
+      const monthVal = document.getElementById('monthlyPicker').value;
+      const empFilter = document.getElementById('monthlyEmployeeFilter').value;
+      const shiftFilter = document.getElementById('monthlyShiftFilter').value;
+      const allArchive = getArchive();
+
+      const monthItems = allArchive.filter(item =>
+        typeof item.date === 'string' && item.date.startsWith(monthVal)
+      );
+
+      const employeesSet = Array.from(
+        new Set(monthItems.map(i => (i.employee || '').trim()).filter(Boolean))
+      );
+
+      const empSelect = document.getElementById('monthlyEmployeeFilter');
+      const prevEmp = empFilter;
+      empSelect.innerHTML = `<option value="">كل الموظفين</option>` +
+        employeesSet.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (employeesSet.includes(prevEmp)) {
+        empSelect.value = prevEmp;
+      }
+
+      const activeEmpFilter = empSelect.value;
+      const items = monthItems
+        .filter(item => {
+          const okEmp = !activeEmpFilter || (item.employee || '').trim() === activeEmpFilter;
+          const okShift = !shiftFilter || item.shift === shiftFilter;
+          return okEmp && okShift;
+        })
+        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      const agg = {
+        month: monthVal,
+        monthTitle: formatMonthTitle(monthVal),
+        employeeFilter: activeEmpFilter || 'الكل',
+        shiftFilter: shiftFilter || 'الكل',
+        count: items.length,
+        items,
+        maintenance: { done: 0, canceled: 0, postponed: 0, total: 0 },
+        install: { done: 0, canceled: 0, postponed: 0, total: 0 },
+        renewal: { done: 0, canceled: 0, postponed: 0, total: 0 },
+        quality: 0,
+        clearance: 0,
+        totalDone: 0,
+        totalCanceled: 0,
+        totalPostponed: 0,
+        grandTotal: 0
+      };
+
+      items.forEach(r => {
+        const s = computeStats(r);
+        ['maintenance', 'install', 'renewal'].forEach(g => {
+          agg[g].done += s[g].done;
+          agg[g].canceled += s[g].canceled;
+          agg[g].postponed += s[g].postponed;
+          agg[g].total += s[g].total;
+        });
+        agg.quality += s.quality;
+        agg.clearance += s.clearance;
+        agg.totalDone += s.totalDone;
+        agg.totalCanceled += s.totalCanceled;
+        agg.totalPostponed += s.totalPostponed;
+        agg.grandTotal += s.grandTotal;
+      });
+
+      return agg;
+    }
+
+    function renderMonthlyReport() {
+      const bodyEl = document.getElementById('monthlyReportBody');
+      const m = collectMonthlyData();
+
+      if (m.count === 0) {
+        bodyEl.innerHTML = `
+          <div class="monthly-meta-bar">
+            <span>📅 الشهر: ${escapeHtml(m.monthTitle)}</span>
+            <span>📄 عدد التقارير: 0</span>
+          </div>
+          <div class="empty-archive">
+            لا توجد تقارير محفوظة في الأرشيف لشهر (${escapeHtml(m.monthTitle)}) وفق الفلاتر المختارة.
+          </div>
+        `;
+        return;
+      }
+
+      const dayRowsHtml = m.items.map(item => `
+        <tr>
+          <td>${escapeHtml(item.date || '-')}</td>
+          <td>${escapeHtml(item.day || '-')}</td>
+          <td>${escapeHtml(item.shift || '-')}</td>
+          <td class="emp-cell">${escapeHtml(item.employee || 'غير محدد')}</td>
+          <td style="color: var(--green); font-weight: 700;">${toNum(item.totalDone)}</td>
+          <td style="color: var(--red); font-weight: 700;">${toNum(item.totalCanceled)}</td>
+          <td style="color: var(--amber); font-weight: 700;">${toNum(item.totalPostponed)}</td>
+          <td style="font-weight: 800; color: var(--primary);">${toNum(item.grandTotal)}</td>
+          <td>
+            <button type="button" class="mini-btn mini-load" onclick="loadFromArchive('${item.id}')">فتح</button>
+          </td>
+        </tr>
+      `).join('');
+
+      bodyEl.innerHTML = `
+        <div class="monthly-meta-bar">
+          <span>📅 ${escapeHtml(m.monthTitle)}</span>
+          <span>👤 الموظف: ${escapeHtml(m.employeeFilter)}</span>
+          <span>🕒 الفترة: ${escapeHtml(m.shiftFilter)}</span>
+          <span>📄 عدد التقارير: ${m.count}</span>
+        </div>
+
+        <div class="monthly-summary-grid">
+          <div class="summary-item">
+            <div class="label">إجمالي المنجزة</div>
+            <div class="val" style="color: var(--green);">${m.totalDone}</div>
+          </div>
+          <div class="summary-item">
+            <div class="label">إجمالي الملغية</div>
+            <div class="val" style="color: var(--red);">${m.totalCanceled}</div>
+          </div>
+          <div class="summary-item">
+            <div class="label">إجمالي المؤجلة</div>
+            <div class="val" style="color: var(--amber);">${m.totalPostponed}</div>
+          </div>
+          <div class="summary-item">
+            <div class="label">المجموع الكلي</div>
+            <div class="val" style="color: var(--primary);">${m.grandTotal}</div>
+          </div>
+        </div>
+
+        <div class="monthly-table-wrap">
+          <table class="monthly-table">
+            <thead>
+              <tr>
+                <th>القسم</th>
+                <th style="color: var(--green);">منجزة</th>
+                <th style="color: var(--red);">ملغية</th>
+                <th style="color: var(--amber);">مؤجلة</th>
+                <th>العدد الكلي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>🔧 مهام الصيانة</td>
+                <td>${m.maintenance.done}</td>
+                <td>${m.maintenance.canceled}</td>
+                <td>${m.maintenance.postponed}</td>
+                <td><strong>${m.maintenance.total}</strong></td>
+              </tr>
+              <tr>
+                <td>🏗️ مهام النصب</td>
+                <td>${m.install.done}</td>
+                <td>${m.install.canceled}</td>
+                <td>${m.install.postponed}</td>
+                <td><strong>${m.install.total}</strong></td>
+              </tr>
+              <tr>
+                <td>🔄 مهام طلبات التجديد</td>
+                <td>${m.renewal.done}</td>
+                <td>${m.renewal.canceled}</td>
+                <td>${m.renewal.postponed}</td>
+                <td><strong>${m.renewal.total}</strong></td>
+              </tr>
+              <tr>
+                <td>✅ مهام الجودة</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td><strong>${m.quality}</strong></td>
+              </tr>
+              <tr>
+                <td>📦 مهام التصفية</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td><strong>${m.clearance}</strong></td>
+              </tr>
+              <tr class="total-row">
+                <td>المجموع الكلي للشهر</td>
+                <td>${m.totalDone}</td>
+                <td>${m.totalCanceled}</td>
+                <td>${m.totalPostponed}</td>
+                <td>${m.grandTotal}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="monthly-days-title">📋 تفاصيل التقارير المسجلة خلال الشهر (${m.count})</div>
+        <div class="monthly-table-wrap">
+          <table class="monthly-table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>اليوم</th>
+                <th>الفترة</th>
+                <th>الموظف</th>
+                <th>منجزة</th>
+                <th>ملغية</th>
+                <th>مؤجلة</th>
+                <th>الإجمالي</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>${dayRowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function formatMonthlyTextReport(m) {
+      const dailyLines = m.items.map(item => {
+        const s = computeStats(item);
+        return `• ${item.date || '-'} (${item.day || '-'}) | ${item.shift || '-'} | ${item.employee || 'غير محدد'} => منجزة: ${s.totalDone}، ملغية: ${s.totalCanceled}، مؤجلة: ${s.totalPostponed}، الكلي: ${s.grandTotal}`;
+      }).join('\n');
+
+      return `📅 التقرير الشهري للمهام
+🗓️ الشهر: ${m.monthTitle}
+👤 الموظف: ${m.employeeFilter}
+🕒 الفترة: ${m.shiftFilter}
+📄 عدد التقارير المسجلة: ${m.count}
+━━━━━━━━━━━━━━━
+🔧 مهام الصيانة (العدد الكلي: ${m.maintenance.total})
+• منجزة: ${m.maintenance.done} | ملغية: ${m.maintenance.canceled} | مؤجلة: ${m.maintenance.postponed}
+
+🏗️ مهام النصب (العدد الكلي: ${m.install.total})
+• منجزة: ${m.install.done} | ملغية: ${m.install.canceled} | مؤجلة: ${m.install.postponed}
+
+🔄 مهام طلبات التجديد (العدد الكلي: ${m.renewal.total})
+• منجزة: ${m.renewal.done} | ملغية: ${m.renewal.canceled} | مؤجلة: ${m.renewal.postponed}
+
+✅ مهام الجودة: ${m.quality}
+📦 مهام التصفية: ${m.clearance}
+━━━━━━━━━━━━━━━
+📊 ملخص الإجمالي الشهري:
+• إجمالي المنجزة: ${m.totalDone}
+• إجمالي الملغية: ${m.totalCanceled}
+• إجمالي المؤجلة: ${m.totalPostponed}
+🏆 المجموع الكلي للشهر: ${m.grandTotal}
+━━━━━━━━━━━━━━━
+📋 تفاصيل الأيام المسجلة:
+${dailyLines}`;
+    }
+
+    function downloadMonthlyTxt() {
+      const m = collectMonthlyData();
+      if (m.count === 0) {
+        alert('لا توجد تقارير في هذا الشهر لحفظها.');
+        return;
+      }
+      const txt = formatMonthlyTextReport(m);
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const safeMonth = (m.month || 'الشهر').replace(/[\\/:*?"<>|]/g, '-');
+      triggerDownload(blob, `التقرير_الشهري_${safeMonth}.txt`);
+      showStatusMsg('✅ تم حفظ التقرير الشهري نصياً');
+    }
+
+    async function copyMonthlyText() {
+      const m = collectMonthlyData();
+      if (m.count === 0) {
+        alert('لا توجد تقارير في هذا الشهر لنسخها.');
+        return;
+      }
+      const txt = formatMonthlyTextReport(m);
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert('تم نسخ التقرير الشهري بنجاح ✅');
+      } catch {
+        prompt('انسخ نص التقرير الشهري:', txt);
+      }
+    }
+
+    function sendMonthlyWhatsApp() {
+      const m = collectMonthlyData();
+      if (m.count === 0) {
+        alert('لا توجد تقارير في هذا الشهر لإرسالها.');
+        return;
+      }
+      const txt = encodeURIComponent(formatMonthlyTextReport(m));
+      window.open(`https://wa.me/?text=${txt}`, '_blank');
+    }
+
+    function exportMonthlyExcel() {
+      const m = collectMonthlyData();
+      if (m.count === 0) {
+        alert('لا توجد تقارير في هذا الشهر لتصديرها.');
+        return;
+      }
+
+      const rows = [
+        ['التقرير الشهري للمهام'],
+        ['الشهر', m.monthTitle, 'عدد التقارير', m.count],
+        ['الموظف', m.employeeFilter, 'الفترة', m.shiftFilter],
+        [],
+        ['القسم', 'منجزة', 'ملغية', 'مؤجلة', 'العدد الكلي'],
+        ['مهام الصيانة', m.maintenance.done, m.maintenance.canceled, m.maintenance.postponed, m.maintenance.total],
+        ['مهام النصب', m.install.done, m.install.canceled, m.install.postponed, m.install.total],
+        ['مهام طلبات التجديد', m.renewal.done, m.renewal.canceled, m.renewal.postponed, m.renewal.total],
+        ['مهام الجودة', '-', '-', '-', m.quality],
+        ['مهام التصفية', '-', '-', '-', m.clearance],
+        ['المجموع الكلي للشهر', m.totalDone, m.totalCanceled, m.totalPostponed, m.grandTotal],
+        [],
+        ['تفاصيل التقارير اليومية خلال الشهر'],
+        ['التاريخ', 'اليوم', 'الفترة', 'الموظف', 'الصيانة', 'النصب', 'التجديد', 'الجودة', 'التصفية', 'منجزة', 'ملغية', 'مؤجلة', 'الإجمالي']
+      ];
+
+      m.items.forEach(item => {
+        const s = computeStats(item);
+        rows.push([
+          item.date || '-',
+          item.day || '-',
+          item.shift || '-',
+          item.employee || 'غير محدد',
+          s.maintenance.total,
+          s.install.total,
+          s.renewal.total,
+          s.quality,
+          s.clearance,
+          s.totalDone,
+          s.totalCanceled,
+          s.totalPostponed,
+          s.grandTotal
+        ]);
+      });
+
+      const safeMonth = (m.month || 'الشهر').replace(/[\\/:*?"<>|]/g, '-');
+      writeExcelFile('التقرير الشهري', rows, `التقرير_الشهري_${safeMonth}.xlsx`);
+    }
+
+    async function exportMonthlyPDF() {
+      const m = collectMonthlyData();
+      if (m.count === 0) {
+        alert('لا توجد تقارير في هذا الشهر لتصديرها.');
+        return;
+      }
+      try {
+        showStatusMsg('⏳ جاري تجهيز PDF الشهري...');
+        const pdfBlob = await renderReportToPdfBlob({
+          reportTitle: 'التقرير الشهري للمهام',
+          date: m.monthTitle,
+          day: `عدد التقارير: ${m.count}`,
+          shift: m.shiftFilter,
+          employee: m.employeeFilter,
+          isMerged: false,
+          maintenance: m.maintenance,
+          install: m.install,
+          renewal: m.renewal,
+          quality: m.quality,
+          clearance: m.clearance,
+          totalDone: m.totalDone,
+          totalCanceled: m.totalCanceled,
+          totalPostponed: m.totalPostponed,
+          grandTotal: m.grandTotal
+        });
+        const safeMonth = (m.month || 'الشهر').replace(/[\\/:*?"<>|]/g, '-');
+        triggerDownload(pdfBlob, `التقرير_الشهري_${safeMonth}.pdf`);
+        showStatusMsg('✅ تم تنزيل PDF الشهري');
+      } catch (err) {
+        console.error(err);
+        alert('حدث خطأ أثناء إنشاء ملف PDF الشهري.');
+      }
+    }
+    /* ===================================================== */
 
     function formatTextReport(d) {
       const mergedLine = d.isMerged || d.shift === 'صباحي مع مسائي'
@@ -1832,7 +2464,8 @@
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function colLetter(idx) {
@@ -1950,7 +2583,7 @@
           ws['!cols'] = [
             { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
             { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 },
-            { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+            { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
           ];
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, sheetName);
@@ -2154,11 +2787,11 @@
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.font = '800 34px Cairo, Tahoma, Arial, sans-serif';
-      ctx.fillText('تقرير المهام اليومي', W - 152, 116);
+      ctx.fillText(d.reportTitle || 'تقرير المهام اليومي', W - 152, 116);
 
       ctx.font = '700 21px Cairo, Tahoma, Arial, sans-serif';
       ctx.fillText(`التاريخ: ${d.date || '-'}`, W - 96, 174);
-      ctx.fillText(`اليوم: ${d.day || '-'}`, W - 540, 174);
+      ctx.fillText(d.reportTitle ? `${d.day || '-'}` : `اليوم: ${d.day || '-'}`, W - 540, 174);
       ctx.fillText(`الفترة: ${d.shift || '-'}`, W - 96, 214);
       ctx.fillText(`الموظف: ${d.employee || 'غير محدد'}`, W - 540, 214);
 
@@ -2457,10 +3090,8 @@
               ...data,
               createdAtMs: Date.now()
             });
-            window.setCloudStatus("☁️ محفوظ ومتصل بالسحابة", "online");
           } catch (err) {
             console.error("Cloud save error:", err);
-            window.setCloudStatus("⚠️ تعذر الحفظ السحابي", "error");
           }
         },
         async deleteReport(cloudId) {
@@ -2487,16 +3118,13 @@
           });
           list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
           window.onCloudArchiveUpdate(list);
-          window.setCloudStatus("☁️ متصل بالسحابة (Firebase)", "online");
         },
         (err) => {
           console.warn("Realtime DB listener error:", err);
-          window.setCloudStatus("⚠️ تأكد من صلاحيات Rules في Firebase", "error");
         }
       );
     } catch (e) {
       console.error("Firebase init failed:", e);
-      window.setCloudStatus("⚠️ وضع محلي (بدون اتصال سحابي)", "error");
     }
   </script>
 </body>
